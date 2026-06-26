@@ -19,3 +19,4 @@ functions:
     environment:
       CHATWORK_API_TOKEN: ${ssm:CHATWORK_API_TOKEN}
       CHATWORK_ROOM_ID: ${ssm:CHATWORK_ROOM_ID}
+      WEBHOOK_SHUTDOWN: ${env:WEBHOOK_SHUTDOWN, 'false'}

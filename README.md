@@ -52,3 +52,34 @@ $ aws --profile serverless ssm put-parameter --overwrite --name CHATWORK_ROOM_ID
 
 
 see: [Handling Secrets for Small Teams & Projects](https://serverless.com/blog/serverless-secrets-api-keys/)
+
+## Shutdown
+
+Trello deletes a webhook when its callback URL returns HTTP 410 Gone on a POST request.
+see: https://developer.atlassian.com/cloud/trello/guides/rest-api/webhooks/#deleting-webhooks
+
+### Stop webhook via 410
+
+1. Deploy with shutdown mode enabled:
+
+```
+$ WEBHOOK_SHUTDOWN=true sls deploy
+```
+
+2. Trigger any action on the watched Trello board (e.g. add a comment to a card).
+   Trello will POST to the callback URL, receive 410, and delete the webhook automatically.
+
+3. Remove AWS resources when the webhook is gone:
+
+```
+$ sls remove
+```
+
+### Alternative: delete webhook via API
+
+If you need immediate removal without waiting for a Trello event:
+
+```
+curl -X DELETE \
+  "https://api.trello.com/1/webhooks/{WebhookId}?key={APIKey}&token={APIToken}"
+```
