@@ -96,7 +96,31 @@ class Chatwork {
   }
 }
 
+const goneResponse = {
+  statusCode: 410,
+  headers: { 'Content-Type': 'text/plain' },
+  body: 'Gone'
+};
+
+const okResponse = {
+  statusCode: 200,
+  headers: { 'Content-Type': 'text/plain' },
+  body: ''
+};
+
 module.exports.hello = (event, context) => {
+  const isShutdown = process.env.WEBHOOK_SHUTDOWN === 'true';
+
+  if (event.httpMethod === 'HEAD') {
+    context.succeed(isShutdown ? goneResponse : okResponse);
+    return;
+  }
+
+  if (isShutdown) {
+    context.succeed(goneResponse);
+    return;
+  }
+
   const t = new Trello(event);
   const c = new Chatwork(context, t);
   c.notify();
